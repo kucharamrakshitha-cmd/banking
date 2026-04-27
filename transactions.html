@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GNITS Bank — Transactions</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f7f6f2;--white:#ffffff;--ink:#1a1a2e;--muted:#8888aa;--accent:#2563eb;--accent-light:#eff6ff;--green:#059669;--green-light:#ecfdf5;--red:#dc2626;--red-light:#fef2f2;--yellow:#d97706;--yellow-light:#fffbeb;--border:#e5e4e0;--shadow:0 2px 16px rgba(26,26,46,0.08);--shadow-lg:0 8px 40px rgba(26,26,46,0.12);}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);}
+  nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 48px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow);}
+  .nav-logo{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;color:var(--accent);}
+  .nav-logo span{color:var(--ink);}
+  .nav-links{display:flex;gap:8px;}
+  .nav-links a{text-decoration:none;font-size:14px;font-weight:500;color:var(--muted);padding:8px 16px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover{color:var(--ink);background:var(--bg);}
+  .nav-links a.active{color:var(--accent);background:var(--accent-light);}
+  .page{max-width:1200px;margin:0 auto;padding:40px 48px;}
+  .page-title{font-family:'Playfair Display',serif;font-size:36px;font-weight:800;margin-bottom:6px;}
+  .page-sub{font-size:14px;color:var(--muted);margin-bottom:32px;}
+  .btn{padding:12px 24px;border-radius:10px;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:all 0.2s;}
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-outline{background:transparent;color:var(--ink);border:2px solid var(--border);}
+  .action-row{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-bottom:28px;}
+  .action-card{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:28px;cursor:pointer;transition:all 0.2s;}
+  .action-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-lg);}
+  .action-icon{font-size:32px;margin-bottom:12px;}
+  .action-title{font-size:16px;font-weight:700;margin-bottom:6px;}
+  .action-desc{font-size:12px;color:var(--muted);}
+  .stack-section{display:grid;grid-template-columns:1fr 340px;gap:20px;margin-bottom:24px;}
+  .table-card{background:var(--white);border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+  .table-top{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .table-title{font-size:16px;font-weight:700;}
+  table{width:100%;border-collapse:collapse;}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);text-align:left;padding:14px 24px;background:var(--bg);font-weight:600;border-bottom:1px solid var(--border);}
+  td{padding:14px 24px;font-size:13px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#fafafa;}
+  .badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:11px;font-weight:600;}
+  .badge-dep{background:var(--green-light);color:var(--green);}
+  .badge-wd{background:var(--red-light);color:var(--red);}
+  .amt-dep{color:var(--green);font-weight:700;}
+  .amt-wd{color:var(--red);font-weight:700;}
+  .stack-card{background:var(--white);border:1px solid var(--border);border-radius:20px;padding:24px;}
+  .stack-title{font-size:16px;font-weight:700;margin-bottom:6px;}
+  .stack-sub{font-size:12px;color:var(--muted);margin-bottom:20px;}
+  .stack-visual{display:flex;flex-direction:column;gap:8px;margin-bottom:20px;min-height:120px;}
+  .stack-item{padding:12px 16px;border-radius:10px;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:space-between;border:1px solid var(--border);background:var(--bg);}
+  .stack-item.top{background:var(--accent-light);border-color:#93c5fd;}
+  .stack-top-label{font-size:10px;color:var(--accent);font-weight:700;}
+  .stack-empty{text-align:center;color:var(--muted);font-size:13px;padding:30px;}
+  .undo-btn{width:100%;padding:14px;background:var(--yellow-light);color:var(--yellow);border:1px solid #fcd34d;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all 0.2s;}
+  .undo-btn:hover{background:#fef3c7;}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,26,46,0.5);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;}
+  .modal-overlay.show{display:flex;}
+  .modal{background:var(--white);border-radius:24px;padding:36px;width:460px;box-shadow:var(--shadow-lg);animation:popIn 0.3s ease;}
+  @keyframes popIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+  .modal-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:800;margin-bottom:20px;}
+  .form-group{margin-bottom:16px;}
+  .form-label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600;}
+  .form-input{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;outline:none;background:var(--bg);color:var(--ink);transition:border-color 0.2s;}
+  .form-input:focus{border-color:var(--accent);background:var(--white);}
+  .modal-btns{display:flex;gap:12px;margin-top:20px;}
+  .modal-btns .btn{flex:1;justify-content:center;}
+  .error-msg{font-size:12px;color:var(--red);margin-top:8px;display:none;padding:10px;background:var(--red-light);border-radius:8px;}
+  .acc-hint{background:var(--accent-light);border:1px solid #93c5fd;border-radius:10px;padding:12px 16px;margin-bottom:16px;}
+  .acc-hint-title{font-size:11px;font-weight:700;color:var(--accent);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px;}
+  .acc-tags{display:flex;flex-wrap:wrap;gap:6px;}
+  .acc-tag{display:inline-flex;align-items:center;gap:4px;background:var(--white);border:1px solid #93c5fd;border-radius:6px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;transition:all 0.2s;color:var(--accent);}
+  .acc-tag:hover{background:var(--accent);color:#fff;}
+  .toast-overlay{display:none;position:fixed;inset:0;z-index:400;align-items:center;justify-content:center;background:rgba(26,26,46,0.4);backdrop-filter:blur(4px);}
+  .toast-overlay.show{display:flex;}
+  .toast-box{background:var(--white);border:2px solid var(--accent);border-radius:20px;padding:32px 40px;box-shadow:var(--shadow-lg);text-align:center;min-width:320px;max-width:440px;animation:popIn 0.3s ease;}
+  .toast-icon-big{font-size:44px;margin-bottom:14px;}
+  .toast-title{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;color:var(--ink);margin-bottom:10px;}
+  .toast-msg{font-size:13px;color:var(--muted);line-height:1.8;white-space:pre-line;}
+  .toast-close{margin-top:22px;padding:11px 32px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;}
+  .toast-close:hover{background:#1d4ed8;}
+  footer{background:var(--white);border-top:1px solid var(--border);padding:24px 48px;text-align:center;font-size:13px;color:var(--muted);margin-top:40px;}
+  footer strong{color:var(--accent);}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">GNITS <span>Bank</span></div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="accounts.html">Accounts</a>
+    <a href="transactions.html" class="active">Transactions</a>
+    <a href="reports.html">Reports</a>
+  </div>
+</nav>
+<div class="page">
+  <div class="page-title">Transactions</div>
+  <div class="page-sub">Credit, Debit and Undo — Stack + Doubly Linked List</div>
+  <div class="action-row">
+    <div class="action-card" onclick="openModal('deposit')">
+      <div class="action-icon">💰</div>
+      <div class="action-title" style="color:var(--green)">Credit Money</div>
+      <div class="action-desc">Add funds to any account. Transaction pushed onto stack.</div>
+    </div>
+    <div class="action-card" onclick="openModal('withdrawal')">
+      <div class="action-icon">💸</div>
+      <div class="action-title" style="color:var(--red)">Debit Money</div>
+      <div class="action-desc">Deduct funds from account. Balance checked before debit.</div>
+    </div>
+    <div class="action-card" onclick="undoLast()">
+      <div class="action-icon">↺</div>
+      <div class="action-title" style="color:var(--yellow)">Undo Last</div>
+      <div class="action-desc">Pop last transaction from Stack and reverse it instantly.</div>
+    </div>
+  </div>
+  <div class="stack-section">
+    <div class="table-card">
+      <div class="table-top">
+        <div class="table-title">Transaction History</div>
+        <span style="font-size:12px;color:var(--muted)" id="txnCount">0 records</span>
+      </div>
+      <table>
+        <thead><tr><th>Txn ID</th><th>Account</th><th>Type</th><th>Amount</th><th>Balance After</th></tr></thead>
+        <tbody id="txnTable"></tbody>
+      </table>
+    </div>
+    <div class="stack-card">
+      <div class="stack-title">Stack (Undo History)</div>
+      <div class="stack-sub">LIFO — Last In First Out</div>
+      <div class="stack-visual" id="stackVisual"></div>
+      <button class="undo-btn" onclick="undoLast()">↺ Undo Last Transaction</button>
+    </div>
+  </div>
+</div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title" id="modalTitle">Credit</div>
+    <div class="acc-hint">
+      <div class="acc-hint-title">📋 Click an account to select:</div>
+      <div class="acc-tags" id="accTags"></div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Account ID</label>
+      <input class="form-input" id="f1" type="number" placeholder="Enter Account ID or click above">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Amount (₹)</label>
+      <input class="form-input" id="f2" type="number" placeholder="e.g. 5000">
+    </div>
+    <div class="error-msg" id="errorMsg"></div>
+    <div class="modal-btns">
+      <button class="btn btn-primary" onclick="submitTxn()">Submit</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="toast-overlay" id="toastOverlay">
+  <div class="toast-box">
+    <div class="toast-icon-big" id="toastIcon">✓</div>
+    <div class="toast-title" id="toastTitle">Success!</div>
+    <div class="toast-msg" id="toastMsg"></div>
+    <button class="toast-close" onclick="closeToast()">OK</button>
+  </div>
+</div>
+<footer>CEEP Project — <strong>Multi-User Banking System</strong> | G. Narayanamma Institute of Technology and Science | Dept. of CSE</footer>
+<script>
+  const DEFAULT_ACCOUNTS=[{id:101,name:'Priya Sharma',balance:15000},{id:102,name:'Neha Reddy',balance:22500},{id:103,name:'Ananya Rao',balance:8750},{id:104,name:'Divya Patel',balance:31200},{id:105,name:'Sravani K',balance:10050}];
+  const DEFAULT_TXN=[{id:'T001',accId:101,name:'Priya Sharma',type:'deposit',amount:5000,balance:15000},{id:'T002',accId:102,name:'Neha Reddy',type:'withdrawal',amount:2000,balance:22500},{id:'T003',accId:103,name:'Ananya Rao',type:'deposit',amount:3500,balance:8750},{id:'T004',accId:104,name:'Divya Patel',type:'deposit',amount:12000,balance:31200},{id:'T005',accId:105,name:'Sravani K',type:'withdrawal',amount:1500,balance:10050}];
+  function loadAccounts(){const s=localStorage.getItem('bank_accounts');return s?JSON.parse(s):(localStorage.setItem('bank_accounts',JSON.stringify(DEFAULT_ACCOUNTS)),[...DEFAULT_ACCOUNTS]);}
+  function loadTransactions(){const s=localStorage.getItem('bank_transactions');return s?JSON.parse(s):(localStorage.setItem('bank_transactions',JSON.stringify(DEFAULT_TXN)),[...DEFAULT_TXN]);}
+  function loadStack(){const s=localStorage.getItem('bank_stack');return s?JSON.parse(s):[...DEFAULT_TXN];}
+  function loadCounter(){return parseInt(localStorage.getItem('bank_counter')||'6');}
+  function saveAll(){localStorage.setItem('bank_accounts',JSON.stringify(accounts));localStorage.setItem('bank_transactions',JSON.stringify(transactions));localStorage.setItem('bank_stack',JSON.stringify(stack));localStorage.setItem('bank_counter',String(txnCounter));}
+  let accounts=loadAccounts(),transactions=loadTransactions(),stack=loadStack(),txnCounter=loadCounter(),currentModal='';
+  function displayType(type){return type==='deposit'?'↑ Credit':'↓ Debit';}
+  function renderTxns(){
+    const tbody=document.getElementById('txnTable');
+    document.getElementById('txnCount').textContent=transactions.length+' records';
+    if(!transactions.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--muted)">No transactions yet</td></tr>';return;}
+    tbody.innerHTML=[...transactions].reverse().map(t=>`<tr><td style="color:var(--muted);font-size:12px">${t.id}</td><td style="font-weight:500">${t.name}</td><td><span class="badge ${t.type==='deposit'?'badge-dep':'badge-wd'}">${displayType(t.type)}</span></td><td class="${t.type==='deposit'?'amt-dep':'amt-wd'}">${t.type==='deposit'?'+':'-'}₹${t.amount.toLocaleString()}</td><td>₹${t.balance.toLocaleString()}</td></tr>`).join('');
+  }
+  function renderStack(){
+    const vis=document.getElementById('stackVisual');
+    if(!stack.length){vis.innerHTML='<div class="stack-empty">Stack is empty<br><small>Make a transaction to push onto stack</small></div>';return;}
+    vis.innerHTML=[...stack].reverse().slice(0,5).map((t,i)=>`<div class="stack-item ${i===0?'top':''}"><div><div style="font-size:12px;font-weight:600">${t.name.split(' ')[0]} — ${t.type==='deposit'?'Credit':'Debit'}</div><div style="font-size:11px;color:var(--muted)">₹${t.amount.toLocaleString()}</div></div>${i===0?'<div class="stack-top-label">TOP ↑</div>':''}</div>`).join('');
+  }
+  function openModal(type){
+    currentModal=type;
+    document.getElementById('modalTitle').textContent=type==='deposit'?'💰 Credit Money':'💸 Debit Money';
+    document.getElementById('f1').value='';document.getElementById('f2').value='';
+    document.getElementById('errorMsg').style.display='none';
+    accounts=loadAccounts();
+    document.getElementById('accTags').innerHTML=accounts.map(a=>`<span class="acc-tag" onclick="document.getElementById('f1').value=${a.id}">#${a.id} ${a.name.split(' ')[0]} — ₹${a.balance.toLocaleString()}</span>`).join('');
+    document.getElementById('modalOverlay').classList.add('show');
+  }
+  function closeModal(){document.getElementById('modalOverlay').classList.remove('show');}
+  function submitTxn(){
+    const idVal=document.getElementById('f1').value,amtVal=document.getElementById('f2').value,errMsg=document.getElementById('errorMsg');
+    errMsg.style.display='none';
+    if(!idVal||!amtVal){errMsg.textContent='⚠️ Please fill both fields!';errMsg.style.display='block';return;}
+    const id=parseInt(idVal),amt=parseFloat(amtVal);
+    if(isNaN(amt)||amt<=0){errMsg.textContent='⚠️ Enter a valid amount greater than 0!';errMsg.style.display='block';return;}
+    const ai=accounts.findIndex(a=>a.id===id);
+    if(ai===-1){errMsg.textContent='⚠️ Account ID '+id+' not found! Click an account above.';errMsg.style.display='block';return;}
+    if(currentModal==='withdrawal'&&accounts[ai].balance<amt){errMsg.textContent='⚠️ Insufficient balance! Available: ₹'+accounts[ai].balance.toLocaleString();errMsg.style.display='block';return;}
+    if(currentModal==='deposit')accounts[ai].balance+=amt;else accounts[ai].balance-=amt;
+    const txn={id:'T'+String(txnCounter).padStart(3,'0'),accId:id,name:accounts[ai].name,type:currentModal,amount:amt,balance:accounts[ai].balance};
+    txnCounter++;transactions.push(txn);stack.push(txn);saveAll();
+    closeModal();renderTxns();renderStack();
+    showToast(currentModal==='deposit'?'💰':'💸',currentModal==='deposit'?'Credit Successful!':'Debit Successful!',accounts[ai].name+'\nAmount: ₹'+amt.toLocaleString()+'\nNew Balance: ₹'+accounts[ai].balance.toLocaleString());
+  }
+  function undoLast(){
+    if(!stack.length){showToast('⚠️','Nothing to Undo!','No transactions in the stack.');return;}
+    const last=stack.pop();
+    const ai=accounts.findIndex(a=>a.id===last.accId);
+    if(ai!==-1){if(last.type==='deposit')accounts[ai].balance-=last.amount;else accounts[ai].balance+=last.amount;}
+    transactions=transactions.filter(t=>t.id!==last.id);saveAll();renderTxns();renderStack();
+    showToast('↺','Transaction Undone!',(last.type==='deposit'?'Credit':'Debit')+' of ₹'+last.amount.toLocaleString()+' for '+last.name+' has been reversed.');
+  }
+  function showToast(icon,title,msg){document.getElementById('toastIcon').textContent=icon;document.getElementById('toastTitle').textContent=title;document.getElementById('toastMsg').textContent=msg;document.getElementById('toastOverlay').classList.add('show');}
+  function closeToast(){document.getElementById('toastOverlay').classList.remove('show');}
+  renderTxns();renderStack();
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GNITS Bank — Accounts</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--bg:#f7f6f2;--white:#ffffff;--ink:#1a1a2e;--muted:#8888aa;--accent:#2563eb;--accent-light:#eff6ff;--green:#059669;--green-light:#ecfdf5;--red:#dc2626;--red-light:#fef2f2;--border:#e5e4e0;--shadow:0 2px 16px rgba(26,26,46,0.08);--shadow-lg:0 8px 40px rgba(26,26,46,0.12);}
+  *{margin:0;padding:0;box-sizing:border-box;}
+  body{font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--ink);}
+  nav{background:var(--white);border-bottom:1px solid var(--border);padding:0 48px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:var(--shadow);}
+  .nav-logo{font-family:'Playfair Display',serif;font-size:22px;font-weight:800;color:var(--accent);}
+  .nav-logo span{color:var(--ink);}
+  .nav-links{display:flex;gap:8px;}
+  .nav-links a{text-decoration:none;font-size:14px;font-weight:500;color:var(--muted);padding:8px 16px;border-radius:8px;transition:all 0.2s;}
+  .nav-links a:hover{color:var(--ink);background:var(--bg);}
+  .nav-links a.active{color:var(--accent);background:var(--accent-light);}
+  .page{max-width:1200px;margin:0 auto;padding:40px 48px;}
+  .page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;}
+  .page-title{font-family:'Playfair Display',serif;font-size:36px;font-weight:800;}
+  .page-sub{font-size:14px;color:var(--muted);margin-top:4px;}
+  .btn{padding:12px 24px;border-radius:10px;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;transition:all 0.2s;}
+  .btn-primary{background:var(--accent);color:#fff;}
+  .btn-primary:hover{background:#1d4ed8;transform:translateY(-1px);}
+  .btn-danger{background:var(--red-light);color:var(--red);border:1px solid #fca5a5;}
+  .btn-sm{padding:8px 14px;font-size:12px;border-radius:8px;}
+  .btn-outline{background:transparent;color:var(--ink);border:2px solid var(--border);}
+  .stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px;}
+  .stat-box{background:var(--white);border:1px solid var(--border);border-radius:16px;padding:20px 24px;display:flex;align-items:center;gap:16px;}
+  .stat-icon{font-size:28px;}
+  .stat-label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:4px;}
+  .stat-val{font-family:'Playfair Display',serif;font-size:24px;font-weight:700;}
+  .table-card{background:var(--white);border:1px solid var(--border);border-radius:20px;overflow:hidden;}
+  .table-top{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+  .table-title{font-size:16px;font-weight:700;}
+  .search-input{padding:8px 16px;border-radius:8px;border:1px solid var(--border);font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;outline:none;background:var(--bg);color:var(--ink);width:220px;transition:border-color 0.2s;}
+  .search-input:focus{border-color:var(--accent);}
+  table{width:100%;border-collapse:collapse;}
+  th{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);text-align:left;padding:14px 24px;background:var(--bg);font-weight:600;border-bottom:1px solid var(--border);}
+  td{padding:16px 24px;font-size:14px;border-bottom:1px solid var(--border);vertical-align:middle;}
+  tr:last-child td{border-bottom:none;}
+  tr:hover td{background:#fafafa;}
+  .acc-cell{display:flex;align-items:center;gap:12px;}
+  .acc-av{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex-shrink:0;}
+  .acc-nm{font-weight:600;font-size:14px;}
+  .status-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;}
+  .status-active{background:var(--green-light);color:var(--green);}
+  .modal-overlay{display:none;position:fixed;inset:0;background:rgba(26,26,46,0.5);backdrop-filter:blur(4px);z-index:200;align-items:center;justify-content:center;}
+  .modal-overlay.show{display:flex;}
+  .modal{background:var(--white);border-radius:24px;padding:36px;width:440px;box-shadow:var(--shadow-lg);animation:popIn 0.3s ease;}
+  @keyframes popIn{from{opacity:0;transform:scale(0.95)}to{opacity:1;transform:scale(1)}}
+  .modal-title{font-family:'Playfair Display',serif;font-size:24px;font-weight:800;margin-bottom:24px;}
+  .form-group{margin-bottom:18px;}
+  .form-label{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:8px;font-weight:600;}
+  .form-input{width:100%;padding:12px 16px;border:1px solid var(--border);border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:14px;outline:none;background:var(--bg);color:var(--ink);transition:border-color 0.2s;}
+  .form-input:focus{border-color:var(--accent);background:var(--white);}
+  .modal-btns{display:flex;gap:12px;margin-top:24px;}
+  .modal-btns .btn{flex:1;justify-content:center;}
+  .error-msg{font-size:12px;color:var(--red);margin-top:8px;display:none;padding:10px;background:var(--red-light);border-radius:8px;}
+  .toast-overlay{display:none;position:fixed;inset:0;z-index:400;align-items:center;justify-content:center;background:rgba(26,26,46,0.4);backdrop-filter:blur(4px);}
+  .toast-overlay.show{display:flex;}
+  .toast-box{background:var(--white);border:2px solid var(--accent);border-radius:20px;padding:32px 40px;box-shadow:var(--shadow-lg);text-align:center;min-width:300px;animation:popIn 0.3s ease;}
+  .toast-icon-big{font-size:40px;margin-bottom:12px;}
+  .toast-title{font-family:'Playfair Display',serif;font-size:20px;font-weight:800;color:var(--ink);margin-bottom:8px;}
+  .toast-msg{font-size:13px;color:var(--muted);}
+  .toast-close{margin-top:20px;padding:10px 28px;background:var(--accent);color:#fff;border:none;border-radius:10px;font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:600;cursor:pointer;}
+  footer{background:var(--white);border-top:1px solid var(--border);padding:24px 48px;text-align:center;font-size:13px;color:var(--muted);margin-top:40px;}
+  footer strong{color:var(--accent);}
+</style>
+</head>
+<body>
+<nav>
+  <div class="nav-logo">GNITS <span>Bank</span></div>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="accounts.html" class="active">Accounts</a>
+    <a href="transactions.html">Transactions</a>
+    <a href="reports.html">Reports</a>
+  </div>
+</nav>
+<div class="page">
+  <div class="page-header">
+    <div>
+      <div class="page-title">Accounts</div>
+      <div class="page-sub">Manage all user bank accounts — Doubly Linked List</div>
+    </div>
+    <div style="display:flex;gap:12px">
+      <button class="btn btn-danger" onclick="resetData()">Reset All Data</button>
+      <button class="btn btn-primary" onclick="openModal()">＋ Create Account</button>
+    </div>
+  </div>
+  <div class="stats-row">
+    <div class="stat-box"><div class="stat-icon">👥</div><div><div class="stat-label">Total Accounts</div><div class="stat-val" id="s1">0</div></div></div>
+    <div class="stat-box"><div class="stat-icon">💵</div><div><div class="stat-label">Total Balance</div><div class="stat-val" id="s2" style="color:var(--accent)">₹0</div></div></div>
+    <div class="stat-box"><div class="stat-icon">📈</div><div><div class="stat-label">Highest Balance</div><div class="stat-val" id="s3" style="color:var(--green)">₹0</div></div></div>
+    <div class="stat-box"><div class="stat-icon">📉</div><div><div class="stat-label">Lowest Balance</div><div class="stat-val" id="s4" style="color:var(--red)">₹0</div></div></div>
+  </div>
+  <div class="table-card">
+    <div class="table-top">
+      <div class="table-title">All Accounts</div>
+      <input class="search-input" placeholder="🔍  Search by name or ID..." oninput="filterAccounts(this.value)">
+    </div>
+    <table>
+      <thead><tr><th>Account Holder</th><th>Account ID</th><th>Balance</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody id="accTable"></tbody>
+    </table>
+  </div>
+</div>
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">Create New Account</div>
+    <div class="form-group"><label class="form-label">Account ID</label><input class="form-input" id="f1" type="number" placeholder="e.g. 106"></div>
+    <div class="form-group"><label class="form-label">Full Name</label><input class="form-input" id="f2" type="text" placeholder="e.g. Kavya Singh"></div>
+    <div class="form-group"><label class="form-label">Initial Balance (₹)</label><input class="form-input" id="f3" type="number" placeholder="e.g. 10000"></div>
+    <div class="error-msg" id="errorMsg"></div>
+    <div class="modal-btns">
+      <button class="btn btn-primary" onclick="createAccount()">Create Account</button>
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="toast-overlay" id="toastOverlay">
+  <div class="toast-box">
+    <div class="toast-icon-big" id="toastIcon">✓</div>
+    <div class="toast-title" id="toastTitle"></div>
+    <div class="toast-msg" id="toastMsg"></div>
+    <button class="toast-close" onclick="closeToast()">OK</button>
+  </div>
+</div>
+<footer>CEEP Project — <strong>Multi-User Banking System</strong> | G. Narayanamma Institute of Technology and Science | Dept. of CSE</footer>
+<script>
+  const COLORS=[{bg:'#eff6ff',color:'#2563eb'},{bg:'#ecfdf5',color:'#059669'},{bg:'#fffbeb',color:'#d97706'},{bg:'#fef2f2',color:'#dc2626'},{bg:'#f5f3ff',color:'#7c3aed'},{bg:'#fff1f2',color:'#e11d48'}];
+  const DEFAULT_ACCOUNTS=[{id:101,name:'Priya Sharma',balance:15000},{id:102,name:'Neha Reddy',balance:22500},{id:103,name:'Ananya Rao',balance:8750},{id:104,name:'Divya Patel',balance:31200},{id:105,name:'Sravani K',balance:10050}];
+  function loadAccounts(){const s=localStorage.getItem('bank_accounts');return s?JSON.parse(s):(localStorage.setItem('bank_accounts',JSON.stringify(DEFAULT_ACCOUNTS)),[...DEFAULT_ACCOUNTS]);}
+  function saveAccounts(a){localStorage.setItem('bank_accounts',JSON.stringify(a));}
+  let accounts=loadAccounts();
+  function initials(n){return n.split(' ').map(w=>w[0]).join('').slice(0,2).toUpperCase();}
+  function renderStats(){
+    document.getElementById('s1').textContent=accounts.length;
+    document.getElementById('s2').textContent='₹'+accounts.reduce((s,a)=>s+a.balance,0).toLocaleString();
+    document.getElementById('s3').textContent=accounts.length?'₹'+Math.max(...accounts.map(a=>a.balance)).toLocaleString():'₹0';
+    document.getElementById('s4').textContent=accounts.length?'₹'+Math.min(...accounts.map(a=>a.balance)).toLocaleString():'₹0';
+  }
+  function renderTable(list){
+    const tbody=document.getElementById('accTable');
+    if(!list.length){tbody.innerHTML='<tr><td colspan="5" style="text-align:center;padding:40px;color:var(--muted)">No accounts found</td></tr>';return;}
+    tbody.innerHTML=list.map((a,i)=>{const c=COLORS[i%COLORS.length];return`<tr><td><div class="acc-cell"><div class="acc-av" style="background:${c.bg};color:${c.color}">${initials(a.name)}</div><div><div class="acc-nm">${a.name}</div></div></div></td><td><span style="font-size:13px;font-weight:600">#${a.id}</span></td><td><span style="font-weight:700;font-size:15px">₹${a.balance.toLocaleString()}</span></td><td><span class="status-badge status-active">● Active</span></td><td><button class="btn btn-danger btn-sm" onclick="deleteAccount(${a.id})">Delete</button></td></tr>`;}).join('');
+  }
+  function filterAccounts(q){renderTable(accounts.filter(a=>a.name.toLowerCase().includes(q.toLowerCase())||String(a.id).includes(q)));}
+  function openModal(){document.getElementById('errorMsg').style.display='none';document.getElementById('f1').value='';document.getElementById('f2').value='';document.getElementById('f3').value='';document.getElementById('modalOverlay').classList.add('show');}
+  function closeModal(){document.getElementById('modalOverlay').classList.remove('show');}
+  function createAccount(){
+    const id=parseInt(document.getElementById('f1').value),nm=document.getElementById('f2').value.trim(),bal=parseFloat(document.getElementById('f3').value),err=document.getElementById('errorMsg');
+    err.style.display='none';
+    if(!id||!nm||isNaN(bal)){err.textContent='⚠️ Please fill all fields!';err.style.display='block';return;}
+    if(bal<0){err.textContent='⚠️ Balance cannot be negative!';err.style.display='block';return;}
+    if(accounts.find(a=>a.id===id)){err.textContent='⚠️ Account ID '+id+' already exists!';err.style.display='block';return;}
+    accounts.push({id,name:nm,balance:bal});saveAccounts(accounts);
+    closeModal();renderStats();renderTable(accounts);
+    showToast('✓','Account Created!','Account for '+nm+' with ID #'+id+' created successfully.');
+  }
+  function deleteAccount(id){
+    if(!confirm('Delete this account?'))return;
+    accounts=accounts.filter(a=>a.id!==id);saveAccounts(accounts);renderStats();renderTable(accounts);
+    showToast('🗑️','Account Deleted!','Account has been removed successfully.');
+  }
+  function resetData(){
+    if(!confirm('Reset ALL data to default?'))return;
+    localStorage.clear();accounts=[...DEFAULT_ACCOUNTS];saveAccounts(accounts);renderStats();renderTable(accounts);
+    showToast('↺','Data Reset!','All data has been reset to default values.');
+  }
+  function showToast(icon,title,msg){document.getElementById('toastIcon').textContent=icon;document.getElementById('toastTitle').textContent=title;document.getElementById('toastMsg').textContent=msg;document.getElementById('toastOverlay').classList.add('show');}
+  function closeToast(){document.getElementById('toastOverlay').classList.remove('show');}
+  renderStats();renderTable(accounts);
+</script>
+</body>
+</html>
